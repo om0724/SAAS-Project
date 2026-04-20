@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int    @id @default(autoincrement())
+  name     String
+  email    String @unique
+  password String
+  role     String @default("USER")
+
+  documents          Document[]
+  approvedDocuments  Document[] @relation("ApprovedBy")
+}
+
+model Document {
+  id        Int      @id @default(autoincrement())
+  title     String
+  fileUrl   String?
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+  approvedAt DateTime?
+
+  // Creator relation
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  // Approver relation
+  approvedById Int?
+  approvedBy   User? @relation("ApprovedBy", fields: [approvedById], references: [id])
+}
